@@ -65,20 +65,38 @@ export default function Home() {
 
   async function handleFile(file: File) {
     setError("");
-    if (file.size > 3 * 1024 * 1024) {
+    if (!file.type.startsWith("image/") && file.size > 3 * 1024 * 1024) {
       setError("File is too large. Please upload a file under 3 MB.");
       return;
     }
     setFileName(file.name);
     if (file.type.startsWith("image/")) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const result = String(reader.result ?? "");
+      const objectUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const maxSize = 1600;
+        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const context = canvas.getContext("2d");
+        if (!context) {
+          setError("Could not read this photo. Please try another photo.");
+          URL.revokeObjectURL(objectUrl);
+          return;
+        }
+        context.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const result = canvas.toDataURL("image/jpeg", 0.82);
         setImagePreview(result);
         setImageData(result.split(",")[1] ?? "");
-        setImageMime(file.type);
+        setImageMime("image/jpeg");
+        URL.revokeObjectURL(objectUrl);
       };
-      reader.readAsDataURL(file);
+      img.onerror = () => {
+        setError("Could not read this photo. Please try JPG or PNG photo.");
+        URL.revokeObjectURL(objectUrl);
+      };
+      img.src = objectUrl;
       return;
     }
     if (
