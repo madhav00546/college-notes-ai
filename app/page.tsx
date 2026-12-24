@@ -176,7 +176,7 @@ export default function Home() {
   const wordCount = notes.trim() ? notes.trim().split(/\s+/).length : 0;
 
   return (
-    <div className="flex min-h-screen bg-white text-slate-900">
+    <div className="flex min-h-screen bg-white text-slate-900 max-md:bg-black max-md:text-white">
       <aside
         className={`${sidebarOpen ? "fixed inset-y-0 left-0 z-40 flex" : "hidden"} w-72 shrink-0 flex-col border-r border-slate-200 bg-slate-50 p-4 md:static md:flex`}
       >
@@ -230,19 +230,19 @@ export default function Home() {
       </aside>
 
       <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between px-4 py-3 md:px-6">
-          <button type="button" onClick={() => setSidebarOpen(true)} className="rounded-lg px-3 py-2 font-semibold hover:bg-slate-100 md:hidden">
+        <header className="flex items-center justify-between px-4 py-3 max-md:bg-black md:px-6">
+          <button type="button" onClick={() => setSidebarOpen(true)} className="rounded-lg px-3 py-2 font-semibold hover:bg-slate-100 max-md:text-white max-md:hover:bg-zinc-800 md:hidden">
             ☰
           </button>
           <p className="font-semibold md:hidden">College Notes AI</p>
           <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">No login needed</span>
         </header>
 
-        <section className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pb-6">
+        <section className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pb-6 max-md:px-5 max-md:pb-4">
           {messages.length === 0 ? (
-            <div className="flex flex-1 flex-col items-center justify-center py-10 text-center">
-              <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">What do you want to learn today?</h1>
-              <p className="mt-3 max-w-xl text-slate-500">
+            <div className="flex flex-1 flex-col items-center justify-center py-10 text-center max-md:items-start max-md:justify-start max-md:pt-36 max-md:text-left">
+              <h1 className="text-3xl font-semibold tracking-tight max-md:text-[32px] max-md:leading-tight sm:text-4xl">What do you want to learn today?</h1>
+              <p className="mt-3 max-w-xl text-slate-500 max-md:hidden">
                 Paste notes, upload a photo, or ask any question. Get summary, quiz and simple answers.
               </p>
             </div>
@@ -251,12 +251,12 @@ export default function Home() {
               {messages.map((message, index) =>
                 message.role === "user" ? (
                   <div key={index} className="flex justify-end">
-                    <p className="max-w-[85%] rounded-3xl bg-slate-100 px-5 py-3 leading-7">{message.text}</p>
+                    <p className="max-w-[85%] rounded-3xl bg-slate-100 px-5 py-3 leading-7 max-md:bg-zinc-800 max-md:text-white">{message.text}</p>
                   </div>
                 ) : (
                   <article key={index} className="max-w-none">
                     {message.title ? <p className="mb-2 text-sm font-semibold text-indigo-700">{message.title}</p> : null}
-                    <p className="whitespace-pre-wrap leading-8 text-slate-800">{message.text}</p>
+                    <p className="whitespace-pre-wrap leading-8 text-slate-800 max-md:text-zinc-100">{message.text}</p>
                     <button
                       type="button"
                       onClick={() => void navigator.clipboard.writeText(message.text)}
@@ -304,50 +304,8 @@ export default function Home() {
           <input ref={fileInputRef} type="file" accept="image/*,.txt,.md,text/plain" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) void handleFile(file); }} />
           <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) void handleFile(file); }} />
 
-          <div className="rounded-[28px] border border-slate-200 bg-white p-2 shadow-[0_8px_30px_rgba(0,0,0,0.08)]">
-            <textarea
-              value={question}
-              onChange={(event) => setQuestion(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && !event.shiftKey) {
-                  event.preventDefault();
-                  void send();
-                }
-              }}
-              placeholder="Ask anything"
-              rows={2}
-              className="max-h-36 min-h-14 w-full resize-none bg-transparent px-3 py-2 outline-none"
-            />
-            <div className="flex flex-wrap items-center gap-2 px-1 pb-1">
-              <button type="button" onClick={() => fileInputRef.current?.click()} className="flex h-10 w-10 items-center justify-center rounded-full text-2xl leading-none hover:bg-slate-100" aria-label="Upload photo or file">+</button>
-              <button type="button" onClick={() => cameraInputRef.current?.click()} className="rounded-full px-3 py-2 text-sm font-semibold hover:bg-slate-100" aria-label="Take a live photo">📷 Camera</button>
-              <button type="button" onClick={() => setShowNotes(!showNotes)} className="rounded-full px-3 py-2 text-sm font-semibold hover:bg-slate-100">Notes</button>
-              <div className="ml-auto flex rounded-full bg-slate-100 p-1">
-                {(["chat", "summary", "quiz"] as Mode[]).map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() => setMode(item)}
-                    className={`rounded-full px-3 py-1.5 text-sm font-semibold capitalize ${mode === item ? "bg-white shadow" : "text-slate-600"}`}
-                  >
-                    {item === "chat" ? "Ask" : item}
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={() => void send()}
-                disabled={loading}
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 text-xl text-white hover:bg-slate-800 disabled:opacity-50"
-                aria-label="Send"
-              >
-                ↑
-              </button>
-            </div>
-          </div>
-
           {messages.length === 0 ? (
-            <div className="mx-auto mt-6 w-full max-w-xl space-y-1">
+            <div className="mx-auto mt-6 w-full max-w-xl space-y-1 max-md:order-first max-md:mb-6 max-md:mt-0 max-md:max-w-none">
               {SUGGESTIONS.map((item) => (
                 <button
                   key={item.label}
@@ -357,7 +315,7 @@ export default function Home() {
                     if (item.mode === "chat") void send("chat", item.label);
                     else setShowNotes(true);
                   }}
-                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-slate-700 hover:bg-slate-100"
+                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-slate-700 hover:bg-slate-100 max-md:px-1 max-md:py-3 max-md:text-lg max-md:text-zinc-200 max-md:hover:bg-zinc-900"
                 >
                   <span aria-hidden="true">{item.mode === "quiz" ? "?" : item.mode === "summary" ? "▤" : "✦"}</span>
                   {item.label}
@@ -366,7 +324,49 @@ export default function Home() {
             </div>
           ) : null}
 
-          <p className="mt-5 text-center text-xs text-slate-400">
+          <div className="rounded-[28px] border border-slate-200 bg-white p-2 shadow-[0_8px_30px_rgba(0,0,0,0.08)] max-md:rounded-[30px] max-md:border-zinc-800 max-md:bg-zinc-900 max-md:shadow-none">
+            <textarea
+              value={question}
+              onChange={(event) => setQuestion(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.shiftKey) {
+                  event.preventDefault();
+                  void send();
+                }
+              }}
+              placeholder="Ask College Notes AI"
+              rows={2}
+              className="max-h-36 min-h-14 w-full resize-none bg-transparent px-3 py-2 outline-none max-md:min-h-16 max-md:text-lg max-md:text-white max-md:placeholder:text-zinc-400"
+            />
+            <div className="flex flex-wrap items-center gap-2 px-1 pb-1">
+              <button type="button" onClick={() => fileInputRef.current?.click()} className="flex h-10 w-10 items-center justify-center rounded-full text-2xl leading-none hover:bg-slate-100 max-md:text-white max-md:hover:bg-zinc-800" aria-label="Upload photo or file">+</button>
+              <button type="button" onClick={() => cameraInputRef.current?.click()} className="rounded-full px-3 py-2 text-sm font-semibold hover:bg-slate-100 max-md:text-white max-md:hover:bg-zinc-800" aria-label="Take a live photo">📷 Camera</button>
+              <button type="button" onClick={() => setShowNotes(!showNotes)} className="rounded-full px-3 py-2 text-sm font-semibold hover:bg-slate-100 max-md:text-white max-md:hover:bg-zinc-800">Notes</button>
+              <div className="ml-auto flex rounded-full bg-slate-100 p-1 max-md:bg-zinc-800">
+                {(["chat", "summary", "quiz"] as Mode[]).map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => setMode(item)}
+                    className={`rounded-full px-3 py-1.5 text-sm font-semibold capitalize ${mode === item ? "bg-white shadow max-md:bg-zinc-700 max-md:text-white" : "text-slate-600 max-md:text-zinc-300"}`}
+                  >
+                    {item === "chat" ? "Ask" : item}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => void send()}
+                disabled={loading}
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 text-xl text-white hover:bg-slate-800 disabled:opacity-50 max-md:h-11 max-md:w-11 max-md:bg-blue-600 max-md:hover:bg-blue-500"
+                aria-label="Send"
+              >
+                ↑
+              </button>
+            </div>
+          </div>
+
+          <p className="mt-5 text-center text-xs text-slate-400 max-md:hidden">
             College Notes AI can make mistakes. Check important points with your textbook.
           </p>
         </section>
