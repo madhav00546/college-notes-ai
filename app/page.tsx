@@ -24,6 +24,7 @@ export default function Home() {
   const [imageMime, setImageMime] = useState("");
   const [imagePreview, setImagePreview] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
 
   const wordCount = notes.trim() ? notes.trim().split(/\s+/).length : 0;
 
@@ -102,6 +103,7 @@ export default function Home() {
     setImageMime("");
     setImagePreview("");
     if (fileInputRef.current) fileInputRef.current.value = "";
+    if (cameraInputRef.current) cameraInputRef.current.value = "";
   }
 
   async function copyAnswer() {
@@ -190,6 +192,17 @@ export default function Home() {
               if (file) void handleFile(file);
             }}
           />
+          <input
+            ref={cameraInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) void handleFile(file);
+            }}
+          />
           {fileName ? (
             <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-indigo-50 p-3">
               {imagePreview ? (
@@ -211,6 +224,15 @@ export default function Home() {
             >
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-lg leading-none text-white">+</span>
               Upload photo / file
+            </button>
+            <button
+              type="button"
+              onClick={() => cameraInputRef.current?.click()}
+              className="flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 font-semibold text-slate-800 hover:bg-slate-100"
+              aria-label="Take a live photo with camera"
+            >
+              <span aria-hidden="true">📷</span>
+              Take photo
             </button>
             <button
               type="button"
