@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 type Mode = "chat" | "summary" | "quiz";
 
@@ -19,18 +19,23 @@ export default function Home() {
   const [loading, setLoading] = useState<Mode | null>(null);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [fileName, setFileName] = useState("");
+  const [imageData, setImageData] = useState("");
+  const [imageMime, setImageMime] = useState("");
+  const [imagePreview, setImagePreview] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const wordCount = notes.trim() ? notes.trim().split(/\s+/).length : 0;
 
   async function run(mode: Mode) {
     setError("");
     setCopied(false);
-    if (mode === "chat" && question.trim().length < 3) {
-      setError("Please write a question first.");
+    if (mode === "chat" && question.trim().length < 3 && !imageData) {
+      setError("Please write a question or upload a photo first.");
       return;
     }
-    if (mode !== "chat" && notes.trim().length < 30) {
-      setError("Please paste your notes first (at least a few lines).");
+    if (mode !== "chat" && notes.trim().length < 30 && !imageData) {
+      setError("Please paste notes or upload a photo/file first.");
       return;
     }
     setLoading(mode);
@@ -42,7 +47,7 @@ export default function Home() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question, notes, mode }),
+        body: JSON.stringify({ question, notes, mode, imageData, imageMime }),
       });
       const data = await response.json();
       if (!response.ok) {
@@ -55,6 +60,48 @@ export default function Home() {
     } finally {
       setLoading(null);
     }
+  }
+
+  async function handleFile(file: File) {
+    setError("");
+    if (file.size > 3 * 1024 * 1024) {
+      setError("File is too large. Please upload a file under 3 MB.");
+      return;
+    }
+    setFileName(file.name);
+    if (file.type.startsWith("image/")) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = String(reader.result ?? "");
+        setImagePreview(result);
+        setImageData(result.split(",")[1] ?? "");
+        setImageMime(file.type);
+      };
+      reader.readAsDataURL(file);
+      return;
+    }
+    if (
+      file.type.startsWith("text/") ||
+      file.name.endsWith(".txt") ||
+      file.name.endsWith(".md")
+    ) {
+      const text = await file.text();
+      setNotes((old) => (old ? old + "\n\n" + text : text));
+      setImageData("");
+      setImageMime("");
+      setImagePreview("");
+      return;
+    }
+    setFileName("");
+    setError("Please upload a photo (JPG/PNG) or a text file (.txt). PDF support coming soon.");
+  }
+
+  function removeFile() {
+    setFileName("");
+    setImageData("");
+    setImageMime("");
+    setImagePreview("");
+    if (fileInputRef.current) fileInputRef.current.value = "";
   }
 
   async function copyAnswer() {
@@ -90,7 +137,7 @@ export default function Home() {
       <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-5 py-8">
         <section className="text-center">
           <h1 className="text-3xl font-bold sm:text-4xl">
-            Paste notes. Get summary, quiz and answers.
+            Paste notes or upload a photo. Get summary, quiz and answers.
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-slate-600">
             No login. Paste your class notes, then tap one button. Ask any
@@ -133,7 +180,38 @@ export default function Home() {
             placeholder="Paste your class notes here..."
             className="mt-3 min-h-44 w-full rounded-xl border border-slate-300 p-3 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
           />
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*,.txt,.md,text/plain"
+            className="hidden"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) void handleFile(file);
+            }}
+          />
+          {fileName ? (
+            <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-indigo-50 p-3">
+              {imagePreview ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={imagePreview} alt="Uploaded notes" className="h-16 w-16 rounded-lg object-cover" />
+              ) : null}
+              <p className="min-w-0 flex-1 truncate text-sm font-medium text-indigo-900">{fileName}</p>
+              <button type="button" onClick={removeFile} className="rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-red-600">
+                Remove
+              </button>
+            </div>
+          ) : null}
           <div className="mt-4 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 font-semibold text-slate-800 hover:bg-slate-100"
+              aria-label="Upload photo or file"
+            >
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-lg leading-none text-white">+</span>
+              Upload photo / file
+            </button>
             <button
               type="button"
               onClick={() => run("summary")}
