@@ -240,7 +240,7 @@ export default function Home() {
 
         <section className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pb-6 max-md:px-5 max-md:pb-4">
           {messages.length === 0 ? (
-            <div className="flex flex-1 flex-col items-center justify-center py-10 text-center max-md:items-start max-md:justify-start max-md:pt-36 max-md:text-left">
+            <div className="flex flex-1 flex-col items-center justify-center py-10 text-center max-md:flex-none max-md:items-start max-md:justify-start max-md:pt-24 max-md:text-left">
               <h1 className="text-3xl font-semibold tracking-tight max-md:text-[32px] max-md:leading-tight sm:text-4xl">What do you want to learn today?</h1>
               <p className="mt-3 max-w-xl text-slate-500 max-md:hidden">
                 Paste notes, upload a photo, or ask any question. Get summary, quiz and simple answers.
@@ -305,7 +305,7 @@ export default function Home() {
           <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) void handleFile(file); }} />
 
           {messages.length === 0 ? (
-            <div className="mx-auto mt-6 w-full max-w-xl space-y-1 max-md:order-first max-md:mb-6 max-md:mt-0 max-md:max-w-none">
+            <div className="mx-auto mt-6 w-full max-w-xl space-y-1 max-md:mb-6 max-md:mt-auto max-md:max-w-none">
               {SUGGESTIONS.map((item) => (
                 <button
                   key={item.label}
@@ -340,7 +340,7 @@ export default function Home() {
             />
             <div className="flex flex-wrap items-center gap-2 px-1 pb-1">
               <button type="button" onClick={() => fileInputRef.current?.click()} className="flex h-10 w-10 items-center justify-center rounded-full text-2xl leading-none hover:bg-slate-100 max-md:text-white max-md:hover:bg-zinc-800" aria-label="Upload photo or file">+</button>
-              <button type="button" onClick={() => cameraInputRef.current?.click()} className="rounded-full px-3 py-2 text-sm font-semibold hover:bg-slate-100 max-md:text-white max-md:hover:bg-zinc-800" aria-label="Take a live photo">📷 Camera</button>
+              <button type="button" onClick={() => cameraInputRef.current?.click()} className="rounded-full px-3 py-2 text-sm font-semibold hover:bg-slate-100 max-md:text-white max-md:hover:bg-zinc-800" aria-label="Take a live photo">📷<span className="max-md:hidden"> Camera</span></button>
               <button type="button" onClick={() => setShowNotes(!showNotes)} className="rounded-full px-3 py-2 text-sm font-semibold hover:bg-slate-100 max-md:text-white max-md:hover:bg-zinc-800">Notes</button>
               <div className="ml-auto flex rounded-full bg-slate-100 p-1 max-md:bg-zinc-800">
                 {(["chat", "summary", "quiz"] as Mode[]).map((item) => (
